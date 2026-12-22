@@ -7,20 +7,18 @@ from sqlalchemy import pool
 from app import create_app
 from app.extensions import db
 
-import app.models
-
 
 config = context.config
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-app = create_app()
-app.app_context().push()
+flask_app = create_app()
+flask_app.app_context().push()
 
 config.set_main_option(
     "sqlalchemy.url",
-    app.config["SQLALCHEMY_DATABASE_URI"].replace("%", "%%"),
+    flask_app.config["SQLALCHEMY_DATABASE_URI"],
 )
 
 target_metadata = db.metadata
