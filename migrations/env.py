@@ -1,4 +1,3 @@
-
 from logging.config import fileConfig
 
 from alembic import context
@@ -7,6 +6,8 @@ from sqlalchemy import pool
 
 from app import create_app
 from app.extensions import db
+
+import app.models
 
 
 config = context.config
