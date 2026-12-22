@@ -11,3 +11,18 @@ class Config:
 
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    RSS_FEEDS = [
+        {
+            "name": "BBC",
+            "url": "https://feeds.bbci.co.uk/news/rss.xml",
+        },
+        {
+            "name": "Suspilne",
+            "url": "https://suspilne.media/rss/all.rss",
+        },
+        {
+            "name": "Ukrainska Pravda",
+            "url": "https://www.pravda.com.ua/rss/view_news/",
+        },
+    ]
