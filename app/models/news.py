@@ -16,6 +16,7 @@ class News(db.Model):
         nullable=True,
     )
     original_title = db.Column(db.String(500), nullable=False)
+    translated_title = db.Column(db.String(500), nullable=True)
     url = db.Column(db.String(1000), unique=True, nullable=False)
     original_text = db.Column(db.Text, nullable=False)
     ai_summary = db.Column(db.Text, nullable=True)
