@@ -57,7 +57,7 @@ def test_are_news_duplicates_returns_false_for_invalid_json(mock_get_client):
 
     result = are_news_duplicates(FIRST_NEWS, SECOND_NEWS)
 
-    assert result is False
+    assert result is None
 
 
 @patch("app.services.news_deduplication.get_gemini_client")
@@ -74,7 +74,7 @@ def test_are_news_duplicates_returns_false_for_invalid_response(
 
     result = are_news_duplicates(FIRST_NEWS, SECOND_NEWS)
 
-    assert result is False
+    assert result is None
 
 
 @patch("app.services.news_deduplication.get_gemini_client")
@@ -86,4 +86,4 @@ def test_are_news_duplicates_returns_false_when_api_fails(mock_get_client):
 
     result = are_news_duplicates(FIRST_NEWS, SECOND_NEWS)
 
-    assert result is False
+    assert result is None

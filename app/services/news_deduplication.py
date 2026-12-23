@@ -1,3 +1,4 @@
+
 import json
 import logging
 
@@ -35,21 +36,21 @@ Return valid JSON without Markdown or explanations.
 
 def are_news_duplicates(first_news, second_news):
     """Перевіряє, чи описують дві новини одну подію."""
-    client = get_gemini_client()
-
-    prompt = f"""
-    {NEWS_COMPARISON_PROMPT}
-
-    First news:
-    Title: {first_news["title"]}
-    Text: {first_news["original_text"]}
-
-    Second news:
-    Title: {second_news["title"]}
-    Text: {second_news["original_text"]}
-    """
-
     try:
+        client = get_gemini_client()
+
+        prompt = f"""
+        {NEWS_COMPARISON_PROMPT}
+
+        First news:
+        Title: {first_news["title"]}
+        Text: {first_news["original_text"]}
+
+        Second news:
+        Title: {second_news["title"]}
+        Text: {second_news["original_text"]}
+        """
+
         response = client.models.generate_content(
             model=MODEL_NAME,
             contents=prompt,
@@ -57,12 +58,15 @@ def are_news_duplicates(first_news, second_news):
         result = json.loads(response.text)
 
         if not isinstance(result, dict):
-            return False
+            return None
 
-        return isinstance(result.get("is_duplicate"), bool) and result[
-            "is_duplicate"
-        ]
+        is_duplicate = result.get("is_duplicate")
+
+        if not isinstance(is_duplicate, bool):
+            return None
+
+        return is_duplicate
 
     except Exception:
         logger.exception("Failed to compare news")
-        return False
+        return None
