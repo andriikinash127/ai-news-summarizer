@@ -3,7 +3,13 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from config import Config
+from app.services.gemini_service import analyze_news, validate_analysis
+from app.services.html_parser import get_article_text
 from app.services.rss_parser import get_feed, parse_entries
+from app.services.news_selector import select_unique_news
+from app.services.news_storage import news_exists, save_news
+from app.models import NewsSource
+
 
 logger = logging.getLogger(__name__)
 
@@ -48,3 +54,123 @@ def collect_rss_news():
         all_news.extend(news)
 
     return all_news
+
+
+def fetch_article_text(news_list):
+    """Отримує повний текст статей для списку новин."""
+    news_with_text = []
+
+    for news in news_list:
+        article_text = get_article_text(news["url"])
+
+        if not article_text:
+            logger.warning(
+                "Skipping news because article text is unavailable: %s",
+                news["url"],
+            )
+            continue
+
+        news_data = news.copy()
+        news_data["original_text"] = article_text
+
+        news_with_text.append(news_data)
+
+    return news_with_text
+
+
+def filter_existing_news(news_list):
+    """Залишає новини, яких ще немає в базі даних."""
+    new_news = []
+
+    for news in news_list:
+        if not news_exists(news["url"]):
+            new_news.append(news)
+
+    return new_news
+
+
+def analyze_news_list(news_list):
+    """Виконує AI-аналіз списку новин."""
+    analyzed_news = []
+
+    for news in news_list:
+        analysis = analyze_news(
+            news["title"],
+            news["original_text"],
+        )
+
+        if not validate_analysis(analysis):
+            logger.warning(
+                "Skipping news because AI analysis is invalid: %s",
+                news["url"],
+            )
+            continue
+
+        if not analysis["is_important"]:
+            logger.info(
+                "Skipping unimportant news: %s",
+                news["url"],
+            )
+            continue
+
+        news_data = news.copy()
+        news_data["analysis"] = analysis
+
+        analyzed_news.append(news_data)
+
+    return analyzed_news
+
+
+def select_unique_important_news(news_list):
+    """Залишає важливі новини, які описують різні події."""
+    return select_unique_news(news_list)
+
+
+def add_source_ids(news_list):
+    """Додає ID джерела до кожної новини."""
+    news_with_source_ids = []
+
+    for news in news_list:
+        source = NewsSource.query.filter_by(
+            name=news["source"]
+        ).first()
+
+        if not source:
+            logger.warning(
+                "News source not found: %s",
+                news["source"],
+            )
+            continue
+
+        news_data = news.copy()
+        news_data["source_id"] = source.id
+
+        news_with_source_ids.append(news_data)
+
+    return news_with_source_ids
+
+
+def save_processed_news(news_list):
+    """Зберігає відібрані новини в базу даних."""
+    saved_news = []
+
+    for news in news_list:
+        saved = save_news(news, news["analysis"])
+
+        if saved:
+            saved_news.append(saved)
+
+    return saved_news
+
+
+def process_news():
+    """Виконує повний цикл обробки новин."""
+    news_list = collect_rss_news()
+    news_list = filter_today_news(news_list)
+    news_list = filter_existing_news(news_list)
+    news_list = fetch_article_text(news_list)
+    news_list = analyze_news_list(news_list)
+    news_list = select_unique_important_news(news_list)
+    news_list = add_source_ids(news_list)
+
+    return save_processed_news(news_list)
