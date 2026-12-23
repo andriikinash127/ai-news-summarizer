@@ -93,7 +93,14 @@ def analyze_news_list(news_list):
     """Виконує AI-аналіз списку новин."""
     analyzed_news = []
 
-    for news in news_list:
+    for index, news in enumerate(news_list, start=1):
+        logger.info(
+            "Analyzing news %s/%s: %s",
+            index,
+            len(news_list),
+            news["url"],
+        )
+
         analysis = analyze_news(
             news["title"],
             news["original_text"],
@@ -163,9 +170,8 @@ def save_processed_news(news_list):
     return saved_news
 
 
-def process_news():
+def process_news(news_list):
     """Виконує повний цикл обробки новин."""
-    news_list = collect_rss_news()
     news_list = filter_today_news(news_list)
     news_list = filter_existing_news(news_list)
     news_list = fetch_article_text(news_list)

@@ -386,9 +386,7 @@ def test_save_processed_news_empty():
 @patch("app.services.news_processor.fetch_article_text")
 @patch("app.services.news_processor.filter_existing_news")
 @patch("app.services.news_processor.filter_today_news")
-@patch("app.services.news_processor.collect_rss_news")
 def test_process_news(
-    mock_collect,
     mock_filter_today,
     mock_filter_existing,
     mock_fetch_text,
@@ -400,7 +398,6 @@ def test_process_news(
     news = [{"url": "https://example.com/news"}]
     saved_news = [object()]
 
-    mock_collect.return_value = news
     mock_filter_today.return_value = news
     mock_filter_existing.return_value = news
     mock_fetch_text.return_value = news
@@ -409,9 +406,8 @@ def test_process_news(
     mock_add_source_ids.return_value = news
     mock_save.return_value = saved_news
 
-    result = process_news()
+    result = process_news(news)
 
-    mock_collect.assert_called_once()
     mock_filter_today.assert_called_once_with(news)
     mock_filter_existing.assert_called_once_with(news)
     mock_fetch_text.assert_called_once_with(news)
