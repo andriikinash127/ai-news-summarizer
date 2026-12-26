@@ -26,8 +26,11 @@ def publish_news(news_id):
 
     if publication and publication.status == "published":
         logger.info("News already published: %s", news_id)
-        return publication
-
+        return {
+            "news_id": publication.news_id,
+            "status": publication.status,
+            "telegram_message_id": publication.telegram_message_id,
+        }
     if not publication:
         publication = Publication(
             news_id=news.id,
@@ -55,8 +58,11 @@ def publish_news(news_id):
     try:
         db.session.commit()
         logger.info("News published successfully: %s", news_id)
-        return publication
-
+        return {
+            "news_id": publication.news_id,
+            "status": publication.status,
+            "telegram_message_id": publication.telegram_message_id,
+        }
     except Exception:
         db.session.rollback()
         logger.exception("Failed to save publication: %s", news_id)

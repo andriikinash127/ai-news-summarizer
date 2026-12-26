@@ -34,7 +34,9 @@ def fetch_and_process_news():
         fetch_news.s(),
         process_news_task.s(),
     )
-    workflow.apply_async()
+    result = workflow.apply_async()
+
+    return result.id
 
 
 @celery_app.task

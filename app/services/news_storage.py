@@ -41,6 +41,7 @@ def save_news(news_data, analysis):
             category_id=category.id,
             original_title=news_data["title"],
             translated_title=analysis["translated_title"],
+            importance_score=analysis["importance_score"],
             url=news_data["url"],
             original_text=news_data["original_text"],
             ai_summary=analysis["summary"],
