@@ -7,7 +7,7 @@ class Publication(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     news_id = db.Column(
         db.Integer,
-        db.ForeignKey("news.id"),
+        db.ForeignKey("news.id", ondelete="CASCADE"),
         unique=True,
         nullable=False,
     )

@@ -1,5 +1,6 @@
 from celery_app import celery_app
 from celery import chain
+from app.services.news_cleanup import delete_old_news
 from app.services.news_processor import collect_rss_news, process_news
 
 
@@ -29,3 +30,8 @@ def fetch_and_process_news():
         process_news_task.s(),
     )
     workflow.apply_async()
+
+
+@celery_app.task
+def cleanup_old_news():
+    return delete_old_news()

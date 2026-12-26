@@ -1,4 +1,6 @@
 from celery import Celery
+from celery.schedules import crontab
+from celery.signals import task_postrun, task_prerun
 
 celery_app = Celery(
     "ai_news_summarizer",
@@ -18,6 +20,10 @@ celery_app.conf.update(
             "task": "app.tasks.news_tasks.fetch_and_process_news",
             "schedule": 10800.0,
         },
+        "cleanup-old-news-daily": {
+            "task": "app.tasks.news_tasks.cleanup_old_news",
+            "schedule": crontab(hour=3, minute=0),
+        },
     },
     worker_hijack_root_logger=False,
     worker_log_format=("[%(asctime)s: %(levelname)s/%(processName)s] %(message)s"),
@@ -29,12 +35,31 @@ celery_app.conf.update(
 
 
 def init_celery(app):
-    class FlaskTask(celery_app.Task):
-        def __call__(self, *args, **kwargs):
-            with app.app_context():
-                return self.run(*args, **kwargs)
-
-    celery_app.Task = FlaskTask
     celery_app.conf.update(app.config)
+
+    contexts = {}
+
+    def push_app_context(task_id, task, **kwargs):
+        context = app.app_context()
+        context.push()
+        contexts[task_id] = context
+
+    def pop_app_context(task_id, task, **kwargs):
+        context = contexts.pop(task_id, None)
+
+        if context is not None:
+            context.pop()
+
+    task_prerun.connect(
+        push_app_context,
+        weak=False,
+        dispatch_uid="push_flask_app_context",
+    )
+
+    task_postrun.connect(
+        pop_app_context,
+        weak=False,
+        dispatch_uid="pop_flask_app_context",
+    )
 
     return celery_app

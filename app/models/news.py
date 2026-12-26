@@ -22,11 +22,12 @@ class News(db.Model):
     ai_summary = db.Column(db.Text, nullable=True)
     key_facts = db.Column(db.JSON, nullable=True)
     published_at = db.Column(db.DateTime(timezone=True), nullable=True)
-    status = db.Column(db.String(30), default="pending", nullable=False)
-
     publication = db.relationship(
         "Publication",
         backref="news",
         uselist=False,
         lazy=True,
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
+    status = db.Column(db.String(30), default="pending", nullable=False)
