@@ -11,6 +11,11 @@ def test_delete_old_news_removes_news_older_than_7_days():
     app = create_app()
 
     with app.app_context():
+        old_news_count = News.query.filter(
+            News.published_at
+            < datetime.now(ZoneInfo("Europe/Kyiv")) - timedelta(days=7)
+        ).count()
+
         news = News(
             source_id=1,
             original_title="Old test news",
@@ -29,7 +34,7 @@ def test_delete_old_news_removes_news_older_than_7_days():
 
         deleted_count = delete_old_news()
 
-        assert deleted_count == 1
+        assert deleted_count == old_news_count + 1
         assert db.session.get(News, news_id) is None
 
 
