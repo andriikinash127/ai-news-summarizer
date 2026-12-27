@@ -1,15 +1,12 @@
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from app import create_app
 from app.extensions import db
 from app.models import News, Publication
 from app.services.news_cleanup import delete_old_news
 
 
-def test_delete_old_news_removes_news_older_than_7_days():
-    app = create_app()
-
+def test_delete_old_news_removes_news_older_than_7_days(app):
     with app.app_context():
         old_news_count = News.query.filter(
             News.published_at
@@ -38,9 +35,7 @@ def test_delete_old_news_removes_news_older_than_7_days():
         assert db.session.get(News, news_id) is None
 
 
-def test_delete_old_news_keeps_recent_news():
-    app = create_app()
-
+def test_delete_old_news_keeps_recent_news(app):
     with app.app_context():
         news = News(
             source_id=1,
@@ -67,18 +62,14 @@ def test_delete_old_news_keeps_recent_news():
         db.session.commit()
 
 
-def test_delete_old_news_returns_zero_when_no_old_news():
-    app = create_app()
-
+def test_delete_old_news_returns_zero_when_no_old_news(app):
     with app.app_context():
         deleted_count = delete_old_news()
 
         assert deleted_count == 0
 
 
-def test_delete_old_news_also_deletes_publication():
-    app = create_app()
-
+def test_delete_old_news_also_deletes_publication(app):
     with app.app_context():
         news = News(
             source_id=1,
@@ -110,9 +101,7 @@ def test_delete_old_news_also_deletes_publication():
         assert db.session.get(Publication, publication_id) is None
 
 
-def test_delete_old_news_rolls_back_when_commit_fails(monkeypatch):
-    app = create_app()
-
+def test_delete_old_news_rolls_back_when_commit_fails(app, monkeypatch):
     with app.app_context():
         news = News(
             source_id=1,

@@ -1,14 +1,11 @@
 import requests
 from unittest.mock import Mock, patch
 
-from app import create_app
-
 from app.services.telegram_service import send_telegram_message
 
 
 @patch("app.services.telegram_service.requests.post")
-def test_send_telegram_message_success(mock_post):
-    app = create_app()
+def test_send_telegram_message_success(mock_post, app):
     mock_response = Mock()
     mock_response.json.return_value = {
         "ok": True,
@@ -40,8 +37,7 @@ def test_send_telegram_message_success(mock_post):
 
 
 @patch("app.services.telegram_service.requests.post")
-def test_send_telegram_message_request_error(mock_post):
-    app = create_app()
+def test_send_telegram_message_request_error(mock_post, app):
     mock_post.side_effect = requests.RequestException("Connection error")
 
     with app.app_context():
@@ -54,8 +50,7 @@ def test_send_telegram_message_request_error(mock_post):
 
 
 @patch("app.services.telegram_service.requests.post")
-def test_send_telegram_message_api_error(mock_post):
-    app = create_app()
+def test_send_telegram_message_api_error(mock_post, app):
     mock_response = Mock()
     mock_response.json.return_value = {
         "ok": False,

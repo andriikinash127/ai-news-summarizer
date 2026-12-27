@@ -83,7 +83,7 @@ def create_source():
       500:
         description: Failed to create source
     """
-    data = request.get_json()
+    data = request.get_json(silent=True)
 
     if not data:
         return jsonify({"error": "Request body is required"}), 400

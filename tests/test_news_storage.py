@@ -1,4 +1,3 @@
-from app import create_app
 from app.extensions import db
 from app.models import News
 from app.services.news_storage import news_exists, save_news
@@ -17,18 +16,14 @@ TEST_ANALYSIS = {
 }
 
 
-def test_news_exists_returns_false_for_missing_url():
-    app = create_app()
-
+def test_news_exists_returns_false_for_missing_url(app):
     with app.app_context():
         result = news_exists("https://example.com/missing-news")
 
     assert result is False
 
 
-def test_news_exists_returns_true_for_existing_url():
-    app = create_app()
-
+def test_news_exists_returns_true_for_existing_url(app):
     with app.app_context():
         news = News(
             source_id=1,
@@ -49,9 +44,7 @@ def test_news_exists_returns_true_for_existing_url():
         db.session.commit()
 
 
-def test_save_news_creates_news():
-    app = create_app()
-
+def test_save_news_creates_news(app):
     news_data = {
         "source_id": 1,
         "title": "Storage test",
@@ -60,14 +53,6 @@ def test_save_news_creates_news():
     }
 
     with app.app_context():
-        existing_news = News.query.filter_by(
-            url=news_data["url"]
-        ).first()
-
-        if existing_news:
-            db.session.delete(existing_news)
-            db.session.commit()
-
         news = save_news(news_data, TEST_ANALYSIS)
 
         assert news is not None
@@ -81,9 +66,7 @@ def test_save_news_creates_news():
         db.session.commit()
 
 
-def test_save_news_does_not_create_duplicate():
-    app = create_app()
-
+def test_save_news_does_not_create_duplicate(app):
     news_data = {
         "source_id": 1,
         "title": "Duplicate test",
@@ -102,9 +85,7 @@ def test_save_news_does_not_create_duplicate():
         db.session.commit()
 
 
-def test_save_news_does_not_save_unimportant_news():
-    app = create_app()
-
+def test_save_news_does_not_save_unimportant_news(app):
     news_data = {
         "source_id": 1,
         "title": "Unimportant test",
@@ -123,9 +104,7 @@ def test_save_news_does_not_save_unimportant_news():
         assert News.query.filter_by(url=news_data["url"]).first() is None
 
 
-def test_save_news_returns_none_when_save_fails():
-    app = create_app()
-
+def test_save_news_returns_none_when_save_fails(app):
     news_data = {
         "source_id": 999999,
         "title": "Error test",

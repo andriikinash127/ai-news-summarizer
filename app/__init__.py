@@ -8,9 +8,9 @@ from app.routes import api_bp
 from celery_app import init_celery
 
 
-def create_app():
+def create_app(config_class=Config):
     app = Flask(__name__)
-    app.config.from_object(Config)
+    app.config.from_object(config_class)
     Swagger(app)
 
     db.init_app(app)

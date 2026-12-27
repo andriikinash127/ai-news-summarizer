@@ -1,5 +1,6 @@
 from flask import jsonify, request
 
+from app.extensions import db
 from app.models import News, NewsCategory
 from app.routes.blueprint import api_bp
 
@@ -170,7 +171,7 @@ def get_news_by_id(news_id):
       404:
         description: News not found
     """
-    news = News.query.get(news_id)
+    news = db.session.get(News, news_id)
 
     if not news:
         return jsonify({"error": "News not found"}), 404
