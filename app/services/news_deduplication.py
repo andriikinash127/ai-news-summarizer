@@ -1,8 +1,9 @@
-
 import json
 import logging
 
 from app.services.gemini_service import get_gemini_client, MODEL_NAME
+from app.services.gemini_rate_limiter import wait_for_gemini_request
+
 
 logger = logging.getLogger(__name__)
 
@@ -51,10 +52,13 @@ def are_news_duplicates(first_news, second_news):
         Text: {second_news["original_text"]}
         """
 
+        wait_for_gemini_request()
+
         response = client.models.generate_content(
             model=MODEL_NAME,
             contents=prompt,
         )
+
         result = json.loads(response.text)
 
         if not isinstance(result, dict):

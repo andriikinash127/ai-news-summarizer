@@ -4,6 +4,7 @@ from google import genai
 
 from config import Config
 from app.services.ai_prompt import CATEGORIES, NEWS_ANALYSIS_PROMPT
+from app.services.gemini_rate_limiter import wait_for_gemini_request
 
 MODEL_NAME = "gemini-3.5-flash-lite"
 
@@ -33,6 +34,8 @@ def analyze_news(title, article_text):
     """
 
     try:
+        wait_for_gemini_request()
+
         response = client.models.generate_content(
             model=MODEL_NAME,
             contents=prompt,

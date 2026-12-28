@@ -1,11 +1,20 @@
+
+import os
+
 from celery import Celery
 from celery.schedules import crontab
 from celery.signals import task_postrun, task_prerun
 
+
+redis_url = os.getenv(
+    "REDIS_URL",
+    "redis://localhost:6379/0",
+)
+
 celery_app = Celery(
     "ai_news_summarizer",
-    broker="redis://localhost:6379/0",
-    backend="redis://localhost:6379/0",
+    broker=redis_url,
+    backend=redis_url,
 )
 
 celery_app.conf.update(
@@ -26,7 +35,9 @@ celery_app.conf.update(
         },
     },
     worker_hijack_root_logger=False,
-    worker_log_format=("[%(asctime)s: %(levelname)s/%(processName)s] %(message)s"),
+    worker_log_format=(
+        "[%(asctime)s: %(levelname)s/%(processName)s] %(message)s"
+    ),
     worker_task_log_format=(
         "[%(asctime)s: %(levelname)s/%(processName)s] "
         "[%(task_name)s(%(task_id)s)] %(message)s"
