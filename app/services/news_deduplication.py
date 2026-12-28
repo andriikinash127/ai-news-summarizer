@@ -45,11 +45,15 @@ def are_news_duplicates(first_news, second_news):
 
         First news:
         Title: {first_news["title"]}
-        Text: {first_news["original_text"]}
+        Translated title: {first_news["analysis"]["translated_title"]}
+        Summary: {first_news["analysis"]["summary"]}
+        Key facts: {first_news["analysis"]["key_facts"]}
 
         Second news:
         Title: {second_news["title"]}
-        Text: {second_news["original_text"]}
+        Translated title: {second_news["analysis"]["translated_title"]}
+        Summary: {second_news["analysis"]["summary"]}
+        Key facts: {second_news["analysis"]["key_facts"]}
         """
 
         wait_for_gemini_request()
