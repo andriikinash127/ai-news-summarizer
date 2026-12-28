@@ -135,14 +135,21 @@ def select_unique_important_news(news_list):
 
 def add_source_ids(news_list):
     """Додає ID джерела до кожної новини."""
+    if not news_list:
+        return []
+
     news_with_source_ids = []
 
-    for news in news_list:
-        source = NewsSource.query.filter_by(
-            name=news["source"]
-        ).first()
+    sources = NewsSource.query.all()
+    sources_by_name = {
+        source.name: source.id
+        for source in sources
+    }
 
-        if not source:
+    for news in news_list:
+        source_id = sources_by_name.get(news["source"])
+
+        if source_id is None:
             logger.warning(
                 "News source not found: %s",
                 news["source"],
@@ -150,7 +157,7 @@ def add_source_ids(news_list):
             continue
 
         news_data = news.copy()
-        news_data["source_id"] = source.id
+        news_data["source_id"] = source_id
 
         news_with_source_ids.append(news_data)
 

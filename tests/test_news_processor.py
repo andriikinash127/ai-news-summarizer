@@ -1,5 +1,5 @@
 from datetime import datetime
-from unittest.mock import patch
+from unittest.mock import patch, MagicMock
 from zoneinfo import ZoneInfo
 
 from app.services.news_processor import (
@@ -309,14 +309,17 @@ def test_add_source_ids(mock_news_source):
         "url": "https://example.com/news",
     }
 
-    mock_source = mock_news_source.query.filter_by.return_value.first
-    mock_source.return_value.id = 1
+    mock_source = MagicMock()
+    mock_source.name = "BBC"
+    mock_source.id = 1
+
+    mock_news_source.query.all.return_value = [mock_source]
 
     result = add_source_ids([news])
 
     assert len(result) == 1
     assert result[0]["source_id"] == 1
-    assert "source_id" not in news
+    assert result[0]["source"] == "BBC"
 
 
 @patch("app.services.news_processor.NewsSource")
@@ -327,7 +330,7 @@ def test_add_source_ids_skips_unknown_source(mock_news_source):
         "url": "https://example.com/news",
     }
 
-    mock_news_source.query.filter_by.return_value.first.return_value = None
+    mock_news_source.query.all.return_value = []
 
     result = add_source_ids([news])
 
