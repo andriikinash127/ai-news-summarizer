@@ -1,25 +1,70 @@
 import feedparser
+import requests
 
-from app.services.rss_parser import parse_entries
-from unittest.mock import patch
 from types import SimpleNamespace
+from unittest.mock import patch
 
-from app.services.rss_parser import get_feed
+from app.services.rss_parser import get_feed, parse_entries
+
+
+def test_get_feed_returns_feed_when_request_is_successful():
+    rss_data = """
+    <rss version="2.0">
+        <channel>
+            <title>Test</title>
+            <item>
+                <title>Test news</title>
+                <link>https://example.com/news</link>
+            </item>
+        </channel>
+    </rss>
+    """
+
+    fake_response = SimpleNamespace(content=rss_data.encode())
+    fake_response.raise_for_status = lambda: None
+
+    with patch(
+        "app.services.rss_parser.requests.get",
+        return_value=fake_response,
+    ) as mock_get:
+        result = get_feed("https://example.com/rss")
+
+    mock_get.assert_called_once_with(
+        "https://example.com/rss",
+        timeout=(5, 15),
+    )
+    assert result is not None
+    assert len(result.entries) == 1
 
 
 def test_get_feed_returns_none_when_http_error():
-    fake_feed = SimpleNamespace(status=500, entries=[], bozo=False)
+    with patch(
+        "app.services.rss_parser.requests.get",
+        side_effect=requests.HTTPError("HTTP error"),
+    ):
+        result = get_feed("https://example.com/rss")
 
-    with patch("app.services.rss_parser.feedparser.parse", return_value=fake_feed):
+    assert result is None
+
+
+def test_get_feed_returns_none_when_request_times_out():
+    with patch(
+        "app.services.rss_parser.requests.get",
+        side_effect=requests.Timeout("Request timed out"),
+    ):
         result = get_feed("https://example.com/rss")
 
     assert result is None
 
 
 def test_get_feed_returns_none_when_feed_is_invalid():
-    fake_feed = SimpleNamespace(status=200, entries=[], bozo=True)
+    fake_response = SimpleNamespace(content=b"<invalid xml")
+    fake_response.raise_for_status = lambda: None
 
-    with patch("app.services.rss_parser.feedparser.parse", return_value=fake_feed):
+    with patch(
+        "app.services.rss_parser.requests.get",
+        return_value=fake_response,
+    ):
         result = get_feed("https://example.com/rss")
 
     assert result is None

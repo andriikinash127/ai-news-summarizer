@@ -1,6 +1,9 @@
 import logging
-import feedparser
 from datetime import datetime, timezone
+
+import feedparser
+import requests
+
 
 logger = logging.getLogger(__name__)
 
@@ -8,11 +11,10 @@ logger = logging.getLogger(__name__)
 def get_feed(url):
     """Отримує RSS-стрічку за переданою URL-адресою."""
     try:
-        feed = feedparser.parse(url)
+        response = requests.get(url, timeout=(5, 15))
+        response.raise_for_status()
 
-        if getattr(feed, "status", 200) >= 400:
-            logger.error("RSS source returned HTTP error: %s", url)
-            return None
+        feed = feedparser.parse(response.content)
 
         if feed.bozo and not feed.entries:
             logger.error("Failed to parse RSS feed: %s", url)
@@ -20,8 +22,12 @@ def get_feed(url):
 
         return feed
 
-    except Exception:
+    except requests.RequestException:
         logger.exception("Error while retrieving RSS feed: %s", url)
+        return None
+
+    except Exception:
+        logger.exception("Error while parsing RSS feed: %s", url)
         return None
 
 
