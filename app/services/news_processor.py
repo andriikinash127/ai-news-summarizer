@@ -189,11 +189,27 @@ def save_processed_news(news_list):
 
 def process_news(news_list):
     """Виконує повний цикл обробки новин."""
-    news_list = filter_today_news(news_list)
-    news_list = filter_existing_news(news_list)
-    news_list = fetch_article_text(news_list)
-    news_list = analyze_news_list(news_list)
-    news_list = select_unique_important_news(news_list)
-    news_list = add_source_ids(news_list)
+    logger.info("Starting news processing: %s news", len(news_list))
 
-    return save_processed_news(news_list)
+    news_list = filter_today_news(news_list)
+    logger.info("News published today: %s", len(news_list))
+
+    news_list = filter_existing_news(news_list)
+    logger.info("New news after filtering existing: %s", len(news_list))
+
+    news_list = fetch_article_text(news_list)
+    logger.info("News with article text: %s", len(news_list))
+
+    news_list = analyze_news_list(news_list)
+    logger.info("Important news after AI analysis: %s", len(news_list))
+
+    news_list = select_unique_important_news(news_list)
+    logger.info("Unique important news: %s", len(news_list))
+
+    news_list = add_source_ids(news_list)
+    logger.info("News with source IDs: %s", len(news_list))
+
+    saved_news = save_processed_news(news_list)
+    logger.info("News processing completed. Saved: %s", len(saved_news))
+
+    return saved_news

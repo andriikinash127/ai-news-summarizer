@@ -65,5 +65,9 @@ def publish_news(news_id):
         }
     except Exception:
         db.session.rollback()
-        logger.exception("Failed to save publication: %s", news_id)
+        logger.error(
+            "Failed to publish news: %s (%s)",
+            news_id,
+            news.url,
+        )
         return None

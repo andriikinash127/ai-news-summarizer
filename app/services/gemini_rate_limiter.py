@@ -1,8 +1,11 @@
+import logging
 import os
 import time
 
 import redis
 
+
+logger = logging.getLogger(__name__)
 
 redis_client = redis.Redis.from_url(
     os.getenv("REDIS_URL", "redis://localhost:6379/0"),
@@ -46,4 +49,8 @@ def wait_for_gemini_request():
     )
 
     if wait_time > 0:
+        logger.info(
+            "Waiting %.2f seconds before Gemini request",
+            wait_time / 1000,
+        )
         time.sleep(wait_time / 1000)

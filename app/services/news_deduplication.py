@@ -76,5 +76,9 @@ def are_news_duplicates(first_news, second_news):
         return is_duplicate
 
     except Exception:
-        logger.exception("Failed to compare news")
+        logger.exception(
+            "Failed to compare news: %s and %s",
+            first_news.get("url", "unknown"),
+            second_news.get("url", "unknown"),
+        )
         return None

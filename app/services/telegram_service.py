@@ -32,7 +32,10 @@ def send_telegram_message(text):
         result = response.json()
 
         if not result.get("ok"):
-            logger.error("Telegram API error: %s", result)
+            logger.error(
+                "Telegram API error: %s",
+                result.get("description", "Unknown error"),
+            )
             return None
 
         logger.info("Telegram message sent successfully")

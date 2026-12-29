@@ -47,7 +47,10 @@ def analyze_news(title, article_text):
     try:
         return json.loads(response.text)
     except (json.JSONDecodeError, TypeError):
-        logger.error("Gemini returned invalid JSON")
+        logger.error(
+            "Gemini returned invalid JSON for news: %s",
+            title,
+        )
         return None
 
 
