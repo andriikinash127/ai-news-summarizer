@@ -7,8 +7,8 @@ from app.services.gemini_service import analyze_news, validate_analysis
 from app.services.html_parser import get_article_text
 from app.services.rss_parser import get_feed, parse_entries
 from app.services.news_selector import select_unique_news
-from app.services.news_storage import news_exists, save_news
-from app.models import NewsSource
+from app.services.news_storage import save_news
+from app.models import News, NewsSource
 
 
 logger = logging.getLogger(__name__)
@@ -80,13 +80,23 @@ def fetch_article_text(news_list):
 
 def filter_existing_news(news_list):
     """Залишає новини, яких ще немає в базі даних."""
-    new_news = []
+    if not news_list:
+        return []
 
-    for news in news_list:
-        if not news_exists(news["url"]):
-            new_news.append(news)
+    urls = [news["url"] for news in news_list]
 
-    return new_news
+    existing_news = (
+        News.query.with_entities(News.url)
+        .filter(News.url.in_(urls))
+        .all()
+    )
+
+    existing_urls = {url for (url,) in existing_news}
+
+    return [
+        news for news in news_list
+        if news["url"] not in existing_urls
+    ]
 
 
 def analyze_news_list(news_list):

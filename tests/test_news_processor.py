@@ -155,34 +155,41 @@ def test_fetch_article_text_returns_empty_list():
     assert fetch_article_text([]) == []
 
 
-@patch("app.services.news_processor.news_exists")
-def test_filter_existing_news_skips_saved_news(mock_news_exists):
+@patch("app.services.news_processor.News")
+def test_filter_existing_news_skips_saved_news(mock_news):
     news_list = [
         {"url": "https://example.com/1"},
         {"url": "https://example.com/2"},
     ]
-    mock_news_exists.side_effect = [True, False]
+    query = mock_news.query.with_entities.return_value
+    query.filter.return_value.all.return_value = [
+        ("https://example.com/1",),
+    ]
 
     result = filter_existing_news(news_list)
 
     assert result == [news_list[1]]
+    query.filter.return_value.all.assert_called_once_with()
 
 
-@patch("app.services.news_processor.news_exists")
-def test_filter_existing_news_returns_all_new_news(mock_news_exists):
+@patch("app.services.news_processor.News")
+def test_filter_existing_news_returns_all_new_news(mock_news):
     news_list = [
         {"url": "https://example.com/1"},
         {"url": "https://example.com/2"},
     ]
-    mock_news_exists.return_value = False
+    query = mock_news.query.with_entities.return_value
+    query.filter.return_value.all.return_value = []
 
     result = filter_existing_news(news_list)
 
     assert result == news_list
 
 
-def test_filter_existing_news_returns_empty_list():
+@patch("app.services.news_processor.News")
+def test_filter_existing_news_returns_empty_list(mock_news):
     assert filter_existing_news([]) == []
+    mock_news.query.with_entities.assert_not_called()
 
 
 @patch("app.services.news_processor.analyze_news")
