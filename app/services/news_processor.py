@@ -1,4 +1,6 @@
 import logging
+import time
+
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -28,12 +30,16 @@ def filter_today_news(news_list):
             continue
 
         try:
-            published_date = datetime.fromisoformat(
-                published_at
-            ).astimezone(KYIV_TIMEZONE).date()
+            if isinstance(published_at, str):
+                published_at = datetime.fromisoformat(published_at)
+
+            published_date = published_at.astimezone(
+                KYIV_TIMEZONE
+            ).date()
+
         except (ValueError, TypeError):
             logger.warning(
-                "Invalid publication date: %s",
+                "Skipping news with invalid publication date: %s",
                 news.get("url"),
             )
             continue
@@ -59,9 +65,24 @@ def collect_rss_news():
 def fetch_article_text(news_list):
     """Отримує повний текст статей для списку новин."""
     news_with_text = []
+    previous_source = None
+    total = len(news_list)
 
-    for news in news_list:
+    for index, news in enumerate(news_list, start=1):
+        current_source = news.get("source")
+
+        if current_source == "Suspilne" and previous_source == "Suspilne":
+            time.sleep(2)
+
+        logger.info(
+            "Fetching article %s/%s: %s",
+            index,
+            total,
+            news["url"],
+        )
+
         article_text = get_article_text(news["url"])
+        previous_source = current_source
 
         if not article_text:
             logger.warning(
@@ -72,8 +93,13 @@ def fetch_article_text(news_list):
 
         news_data = news.copy()
         news_data["original_text"] = article_text
-
         news_with_text.append(news_data)
+
+        logger.info(
+            "Article fetched successfully: %s/%s",
+            index,
+            total,
+        )
 
     return news_with_text
 
@@ -132,7 +158,6 @@ def analyze_news_list(news_list):
 
         news_data = news.copy()
         news_data["analysis"] = analysis
-
         analyzed_news.append(news_data)
 
     return analyzed_news
@@ -168,7 +193,6 @@ def add_source_ids(news_list):
 
         news_data = news.copy()
         news_data["source_id"] = source_id
-
         news_with_source_ids.append(news_data)
 
     return news_with_source_ids
